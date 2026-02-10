@@ -1,0 +1,375 @@
+!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine?</title>
+  <meta name="description" content="Elif fragen, ob sie dein Valentine sein möchte." />
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: rgba(255,255,255,.08);
+      --text: #f3f5ff;
+      --muted: rgba(243,245,255,.75);
+      --accent: #ff4d8d;
+      --accent2:#8b5cf6;
+      --border: rgba(255,255,255,.14);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100svh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(255,77,141,.35), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(139,92,246,.35), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(110,168,254,.20), transparent 60%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 18px 50px;
+    }
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .badge{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      color:var(--muted);
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 18px rgba(255,77,141,.45);
+    }
+    .small{
+      font-size: 13px;
+      color: var(--muted);
+      opacity: .9;
+    }
+    .card{
+      margin-top: 18px;
+      border:1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 26px 18px;
+    }
+    .hero{
+      text-align:center;
+      padding: 6px 8px 8px;
+    }
+    h1{
+      margin: 10px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      margin: 0 auto 18px;
+      max-width: 55ch;
+      color: var(--muted);
+      font-size: clamp(15px, 2.2vw, 18px);
+    }
+    .name{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.15);
+    }
+    .arena{
+      position: relative;
+      margin: 16px auto 4px;
+      max-width: 720px;
+      height: 240px;
+      border-radius: 18px;
+      border:1px dashed rgba(255,255,255,.22);
+      background: rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    .btns{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 16px;
+      padding: 18px;
+    }
+    button{
+      border:0;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 18px;
+      cursor:pointer;
+      transition: transform .15s ease, filter .15s ease, background .2s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    .yes{
+      background: linear-gradient(135deg, #ff4d8d, #ff7ab3);
+      color: #1a0b12;
+      font-weight: 800;
+      min-width: 120px;
+      box-shadow: 0 12px 30px rgba(255,77,141,.25);
+      transform: scale(var(--yesScale, 1));
+    }
+    .yes:hover{ filter: brightness(1.05); transform: scale(calc(var(--yesScale, 1) * 1.03)); }
+    .no{
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.16);
+      min-width: 120px;
+      position: relative;
+    }
+    .no:hover{ filter: brightness(1.08); }
+    .hint{
+      text-align:center;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer{
+      margin-top: 12px;
+      text-align:center;
+      color: rgba(243,245,255,.55);
+      font-size: 12.5px;
+    }
+
+    /* Modal */
+    .modal{
+      position: fixed;
+      inset: 0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+    }
+    .modal.open{ display:flex; }
+    .modalCard{
+      width:min(680px, 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(17, 16, 28, .78);
+      box-shadow: 0 30px 90px rgba(0,0,0,.6);
+      padding: 22px 18px 18px;
+      text-align:center;
+      position: relative;
+      overflow:hidden;
+    }
+    .modalCard h2{ margin: 8px 0 6px; font-size: clamp(22px, 3.5vw, 32px); }
+    .modalCard p{ margin: 0 0 14px; color: var(--muted); }
+    .close{
+      margin-top: 10px;
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.18);
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .hearts{
+      position:absolute;
+      inset:-40px -40px auto -40px;
+      height: 160px;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(255,77,141,.22), transparent 55%),
+        radial-gradient(circle at 80% 40%, rgba(139,92,246,.22), transparent 60%);
+      filter: blur(2px);
+      pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="badge">
+        <span class="dot"></span>
+        <div>
+          <div><strong>Wie lange ist das Jahr noch?</strong></div>
+          <div class="small" id="countdown">Lädt…</div>
+        </div>
+      </div>
+      <div class="small" id="tries">„Nein“ geklickt: 0×</div>
+    </div>
+
+    <div class="card">
+      <div class="hero">
+        <div class="small">Für <span class="name">Elif</span> 💘</div>
+        <h1>Elif, willst du mein Valentine sein?</h1>
+        <p class="subtitle">
+          Klick einfach auf <strong>Ja</strong> – ich verspreche, das wird ein schöner Tag.
+        </p>
+
+        <div class="arena" id="arena">
+          <div class="btns">
+            <button class="yes" id="yesBtn">Ja 💖</button>
+            <button class="no" id="noBtn">Nein 🙃</button>
+          </div>
+        </div>
+
+        <div class="hint" id="hint">Tipp: „Nein“ ist… äh… schwierig zu drücken 😄</div>
+        <div class="footer">Made with ❤️</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modalCard">
+      <div class="hearts"></div>
+      <h2>Yesss! 💞</h2>
+      <p>Dann ist es offiziell: Du bist mein Valentine. Ich freu mich auf uns ✨</p>
+      <button class="close" id="closeBtn">Okay 😌</button>
+    </div>
+  </div>
+
+  <script>
+    // ====== Einstellungen ======
+    const personName = "Elif"; // nur Textanzeige (optional)
+    const timezone = "Europe/Berlin"; // Countdown lokal (Berlin)
+
+    // ====== Elemente ======
+    const arena = document.getElementById("arena");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const triesEl = document.getElementById("tries");
+    const hint = document.getElementById("hint");
+    const modal = document.getElementById("modal");
+    const closeBtn = document.getElementById("closeBtn");
+    const countdownEl = document.getElementById("countdown");
+
+    // ====== Logik: Nein macht Ja größer + Nein springt weg ======
+    let noClicks = 0;
+    let yesScale = 1;
+
+    const noTexts = [
+      "Nein 🙃", "Bist du sicher? 😅", "Nope 🙈", "Hmm… wirklich? 🥲",
+      "Letzte Chance 😇", "Okay… aber… 😭", "Schwierig 😵‍💫"
+    ];
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function moveNoButton() {
+      const rect = arena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Arena-Innenmaß
+      const pad = 16;
+      const maxX = rect.width - btnRect.width - pad;
+      const maxY = rect.height - btnRect.height - pad;
+
+      // Zufällige Position (innerhalb Arena)
+      const x = Math.random() * clamp(maxX, 0, maxX) + pad/2;
+      const y = Math.random() * clamp(maxY, 0, maxY) + pad/2;
+
+      // Absolute Position in der Arena
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClicks += 1;
+
+      // Ja wird größer (gedeckelt, damit es nicht komplett eskaliert)
+      yesScale = clamp(yesScale + 0.18, 1, 3.2);
+      document.documentElement.style.setProperty("--yesScale", yesScale.toFixed(2));
+
+      // Text & Hinweis
+      triesEl.textContent = `„Nein“ geklickt: ${noClicks}×`;
+      noBtn.textContent = noTexts[noClicks % noTexts.length];
+      hint.textContent = (noClicks < 3)
+        ? "Upsi… „Ja“ sieht immer besser aus 😄"
+        : "Ich glaube, „Ja“ gewinnt das hier ❤️";
+
+      // Nein springt an eine andere Stelle
+      moveNoButton();
+    });
+
+    // Optional: Beim Hover schon ausweichen (mobile ignoriert das)
+    noBtn.addEventListener("mouseenter", () => {
+      if (noClicks >= 2) moveNoButton();
+    });
+
+    // ====== Ja -> Modal ======
+    yesBtn.addEventListener("click", () => {
+      modal.classList.add("open");
+    });
+    closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    // ====== Countdown bis Jahresende (Berlin) ======
+    function getBerlinNow() {
+      // „Jetzt“ als Datum, aber formatiert nach Europe/Berlin
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("de-DE", {
+        timeZone: timezone,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      // ISO-ähnlich zusammenbauen
+      return new Date(`${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}:${map.second}`);
+    }
+
+    function endOfYearBerlin() {
+      const nowBerlin = getBerlinNow();
+      const year = nowBerlin.getFullYear();
+      return new Date(`${year}-12-31T23:59:59`);
+    }
+
+    function tick() {
+      const now = getBerlinNow();
+      const end = endOfYearBerlin();
+      const ms = end - now;
+
+      if (ms <= 0) {
+        countdownEl.textContent = "Frohes neues Jahr! 🎉";
+        return;
+      }
+
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / (24*3600));
+      const hours = Math.floor((totalSec % (24*3600)) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      countdownEl.textContent = `${days} Tage • ${hours} Std • ${mins} Min • ${secs} Sek bis Jahresende`;
+    }
+
+    // Start
+    document.documentElement.style.setProperty("--yesScale", "1.00");
+    tick();
+    setInterval(tick, 1000);
+
+    // Erste „Nein“-Position leicht versetzen (damit es spielerisch wirkt)
+    setTimeout(() => moveNoButton(), 300);
+  </script>
+</body>
+</html>
